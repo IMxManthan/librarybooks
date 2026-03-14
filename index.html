@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>BSIOTR College - E Lab Digital Library</title>
+
+<style>
+
+body{
+font-family:Segoe UI;
+margin:0;
+background:#f4f6f9;
+}
+
+header{
+background:#1b365d;
+color:white;
+padding:15px 25px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.logo{
+font-size:22px;
+font-weight:bold;
+}
+
+.subtitle{
+font-size:13px;
+opacity:0.8;
+}
+
+.topsearch input{
+padding:7px;
+}
+
+.topsearch button{
+padding:7px 12px;
+background:#3498db;
+border:none;
+color:white;
+cursor:pointer;
+}
+
+.container{
+display:flex;
+}
+
+.sidebar{
+width:220px;
+background:white;
+height:100vh;
+overflow:auto;
+border-right:1px solid #ddd;
+}
+
+.sidebar h3{
+padding:15px;
+margin:0;
+border-bottom:1px solid #eee;
+}
+
+.sidebar button{
+width:100%;
+border:none;
+padding:10px;
+background:white;
+cursor:pointer;
+text-align:left;
+border-bottom:1px solid #eee;
+}
+
+.sidebar button:hover{
+background:#f2f2f2;
+}
+
+.main{
+flex:1;
+padding:20px;
+}
+
+.searchbox{
+text-align:center;
+margin-bottom:20px;
+}
+
+.searchbox input{
+padding:10px;
+width:50%;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+gap:15px;
+}
+
+.book{
+background:white;
+padding:10px;
+border-radius:6px;
+box-shadow:0 2px 5px rgba(0,0,0,0.1);
+text-align:center;
+}
+
+.book img{
+width:120px;
+height:160px;
+object-fit:cover;
+}
+
+.price{
+font-size:14px;
+margin-top:5px;
+}
+
+.book button{
+margin:4px;
+padding:6px 10px;
+border:none;
+background:#3498db;
+color:white;
+cursor:pointer;
+}
+
+footer{
+background:#1b365d;
+color:white;
+text-align:center;
+padding:10px;
+margin-top:20px;
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+<header>
+
+<div>
+<div class="logo">BSIOTR College</div>
+<div class="subtitle">E-Lab Digital Library</div>
+</div>
+
+<div class="topsearch">
+<input id="wikiInput" placeholder="Search Wikipedia Book">
+<button onclick="wikiSearch()">Search</button>
+</div>
+
+</header>
+
+
+<div class="container">
+
+<div class="sidebar">
+
+<h3>Subjects</h3>
+
+<div id="subjects"></div>
+
+</div>
+
+
+<div class="main">
+
+<div class="searchbox">
+<input id="bookSearch" placeholder="Search library book..." onkeyup="searchBook()">
+</div>
+
+<div class="grid" id="library"></div>
+
+</div>
+
+</div>
+
+
+<footer>
+BSIOTR College Digital Library | Engineering Project
+</footer>
+
+
+<script>
+
+const subjects=[
+"Mathematics","Science","General Knowledge","Agriculture","Textile",
+"Physics","Chemistry","Biology","Computer Science","Engineering",
+"Civil Engineering","Mechanical Engineering","Electrical Engineering",
+"Electronics","History","Geography","Economics","Management",
+"Architecture","Environmental Studies"
+]
+
+const subjectId=subjects.map(s=>s.toLowerCase().replaceAll(" ",""))
+
+const bookTitles=[
+"Introduction to","Advanced","Fundamentals of","Practical Guide to",
+"Modern","Complete Handbook of","Concepts of","Essentials of",
+"Professional Guide to","Mastering"
+]
+
+const topics=[
+"Algebra","Calculus","Physics","Chemistry","Biology","Programming",
+"Structures","Agriculture","Textile Design","Geography",
+"Economics","Management","Engineering","Architecture","Electronics",
+"Mechanics","Surveying","Environmental Science","Data Science","AI"
+]
+
+const library=document.getElementById("library")
+const subjectDiv=document.getElementById("subjects")
+
+
+subjectDiv.innerHTML=`<button onclick="filterBooks('all')">All Books</button>`
+
+subjects.forEach((s,i)=>{
+subjectDiv.innerHTML+=`<button onclick="filterBooks('${subjectId[i]}')">${s}</button>`
+})
+
+
+const fragment=document.createDocumentFragment()
+
+subjects.forEach((subject,index)=>{
+
+for(let i=1;i<=100;i++){
+
+let title=bookTitles[Math.floor(Math.random()*bookTitles.length)]+" "+topics[Math.floor(Math.random()*topics.length)]
+
+let rent=20+Math.floor(Math.random()*80)
+let buy=250+Math.floor(Math.random()*800)
+
+let cover=`https://picsum.photos/seed/${subject+i}/120/160`
+
+let book=document.createElement("div")
+
+book.className="book "+subjectId[index]
+
+book.innerHTML=`
+
+<img src="${cover}">
+
+<h4>${title}</h4>
+
+<div class="price">
+Rent ₹${rent} | Buy ₹${buy}
+</div>
+
+<p>Status: Available</p>
+
+<button onclick="rentBook(this)">Rent</button>
+<button onclick="buyBook()">Buy</button>
+
+`
+
+fragment.appendChild(book)
+
+}
+
+})
+
+library.appendChild(fragment)
+
+
+function rentBook(btn){
+
+let status=btn.parentElement.querySelector("p")
+
+status.innerText="Status: Rented"
+status.style.color="red"
+
+alert("Book rented successfully")
+
+}
+
+function buyBook(){
+alert("Purchase request sent to library")
+}
+
+function searchBook(){
+
+let input=document.getElementById("bookSearch").value.toLowerCase()
+
+let books=document.querySelectorAll(".book")
+
+books.forEach(book=>{
+let title=book.querySelector("h4").innerText.toLowerCase()
+book.style.display=title.includes(input)?"block":"none"
+})
+
+}
+
+function filterBooks(category){
+
+let books=document.querySelectorAll(".book")
+
+books.forEach(book=>{
+
+if(category==="all" || book.classList.contains(category)){
+book.style.display="block"
+}else{
+book.style.display="none"
+}
+
+})
+
+}
+
+function wikiSearch(){
+
+let q=document.getElementById("wikiInput").value
+
+window.open("https://en.wikipedia.org/wiki/Special:Search?search="+q)
+
+}
+
+</script>
+
+</body>
+</html>
